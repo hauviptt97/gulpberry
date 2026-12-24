@@ -3,27 +3,28 @@
 'use strict';
 const SIM = (() => {
 const KINDS = ['bee', 'crab', 'mush', 'snail', 'chili', 'pop', 'ice', 'mochi', 'ghost', 'bat'], BOSSES = ['toast', 'cheese', 'egg', 'cone', 'flan'], CREW = ['toasty', 'cheddy', 'sunny', 'scoopy', 'flanny'], FORMS = ['queen', 'knight', 'dragon'];
-const PLACES = ['crumb', 'spore', 'pepper', 'frost', 'night'], STEPS = 10, PACK = 5, LIMIT = 30, AWAY = 8 * 3600; // foes in a step, seconds for a boss
+const PLACES = ['crumb', 'spore', 'pepper', 'frost', 'night'], STEPS = 10, PACK = 5, LIMIT = 30, AWAY = 8 * 3600, HAND = .4, RUSH = .15; // foes in a step, seconds for a boss; a held finger bites every RUSH seconds with this part of the strength
 const EATEN = [10, 30, 75, 150, 300, 600, 1200, 2500, 5000, 10000], POWER = { bee: .05, crab: .03, mush: .006, snail: .035, chili: .1, pop: .07, ice: .035, mochi: .1, ghost: .02, bat: .1 }; // one level of each trait
 const place = a => a % 5, foesOf = a => [KINDS[place(a) * 2], KINDS[place(a) * 2 + 1]], stage = g => g.area * STEPS + g.step - 1, isBoss = g => g.step === STEPS;
 const foeHp = s => 12 * 1.18 ** s * 2.4 ** Math.floor(s / STEPS) * Math.min(1, .7 + .03 * s), foeHit = s => 2.2 * 1.15 ** s * 1.6 ** Math.floor(s / STEPS) * Math.min(1, .3 + .07 * s), foePay = s => 3 * 1.14 ** s * 1.5 ** Math.floor(s / STEPS), BOSSY = 11;
-function fresh() { return { v: 1, coins: 0, goo: 0, bite: 0, jelly: 0, area: 0, step: 1, top: 0, best: 0, stay: 0, wall: 0, ate: {}, food: 0, forms: [], look: '', crew: {}, batch: 0, sugar: 0, boost: 0, last: 0, seed: 7, day: '', streak: 0, gift: 0, tasks: [], count: { eat: 0, boss: 0, up: 0, form: 0, tap: 0, wear: 0 } }; }
+function fresh() { return { v: 1, coins: 0, goo: 0, bite: 0, jelly: 0, area: 0, step: 1, top: 0, best: 0, stay: 0, wall: 0, ate: {}, food: 0, forms: [], look: '', skin: '', auto: 0, crew: {}, batch: 0, sugar: 0, boost: 0, last: 0, seed: 7, day: '', streak: 0, gift: 0, tasks: [], count: { eat: 0, boss: 0, up: 0, form: 0, tap: 0, wear: 0 } }; }
 const rnd = g => { g.seed = (g.seed * 16807 + 11) % 2147483647; return g.seed / 2147483647; };
 
 // ---------- how strong the jam is ----------
 const level = n => { let k = 0; while (k < EATEN.length && n >= EATEN[k]) k++; return k; }, trait = (g, k) => level(g.ate[k] || 0), nextAt = n => EATEN[level(n)] || 0, known = g => KINDS.filter(k => g.ate[k]);
 const pow = (g, k) => trait(g, k) * POWER[k] * (g.look === k ? 2 : 1), forms = (g, k) => g.forms.filter(f => f === k).length, sweet = g => 1 + g.sugar * .1, helps = (g, k) => g.crew[k] ? 1 + (g.crew[k] - 1) * .35 : 0;
 const damage = g => 4 * 1.055 ** g.bite * (1 + pow(g, 'chili')) * 1.35 ** g.forms.length * 1.2 ** forms(g, 'dragon') * sweet(g), health = g => 60 * 1.06 ** g.jelly * (1 + pow(g, 'mochi')) * 1.35 ** g.forms.length * 1.25 ** forms(g, 'knight') * sweet(g);
-const every = g => .8 / (1 + pow(g, 'bee') + .06 * forms(g, 'queen')), crit = g => Math.min(.75, .05 + pow(g, 'crab')), armor = g => 1 / (1 + pow(g, 'snail') + .08 * forms(g, 'knight')), dodge = g => Math.min(.5, pow(g, 'ghost')), chill = g => 1 / (1 + pow(g, 'ice') + .06 * helps(g, 'scoopy')), splash = g => Math.min(1, pow(g, 'pop')), gulp = g => .035 + pow(g, 'mush') + .01 * helps(g, 'sunny');
+const every = g => .6 / (1 + pow(g, 'bee') + .06 * forms(g, 'queen')), crit = g => Math.min(.75, .05 + pow(g, 'crab')), armor = g => 1 / (1 + pow(g, 'snail') + .08 * forms(g, 'knight')), dodge = g => Math.min(.5, pow(g, 'ghost')), chill = g => 1 / (1 + pow(g, 'ice') + .06 * helps(g, 'scoopy')), splash = g => Math.min(1, pow(g, 'pop')), gulp = g => .035 + pow(g, 'mush') + .01 * helps(g, 'sunny');
 const greed = g => (1 + pow(g, 'bat')) * 1.25 ** forms(g, 'queen') * (1 + .15 * helps(g, 'cheddy')) * sweet(g), squad = (g, k) => g.crew[k] ? damage(g) * .22 * helps(g, k) * (k === 'toasty' ? 1.6 : 1) : 0, brave = g => 1 + .12 * helps(g, 'flanny'); // flanny is good against bosses
 const crewHit = g => CREW.reduce((s, k) => s + squad(g, k), 0), dps = g => damage(g) / every(g) * (1 + crit(g) * 2) + crewHit(g) / 1.5;
 
 // ---------- buying ----------
 const BASE = { bite: 8, jelly: 8 }, GROW = 1.075, price = (g, k, n = 1) => Math.ceil(BASE[k] * GROW ** g[k] * (GROW ** n - 1) / (GROW - 1)), most = (g, k) => Math.max(0, Math.floor(Math.log(1 + g.coins * (GROW - 1) / (BASE[k] * GROW ** g[k])) / Math.log(GROW)));
 function buy(g, k, n = 1) { const c = price(g, k, n); if (n < 1 || g.coins < c) return false; g.coins -= c; g[k] += n; g.count.up += n; note(g, 'up', n); return true; }
+const cheaper = g => price(g, 'bite') <= price(g, 'jelly') ? 'bite' : 'jelly', selfBuy = g => { let n = 0; for (let k; n < 25 && g.coins >= price(g, k = cheaper(g)); n++) buy(g, k); return n; }; // the auto button: always the cheaper one
 const crewPrice = (g, k) => g.crew[k] || 0, train = (g, k) => { const c = crewPrice(g, k); if (!c || g.goo < c) return false; g.goo -= c; g.crew[k]++; return true; };
-const need = g => Math.round(50 * 1.6 ** g.forms.length), canForm = g => g.food >= need(g), evolve = (g, f) => { if (!canForm(g) || !FORMS.includes(f)) return false; g.food -= need(g); g.forms.push(f); g.count.form++; note(g, 'form'); return true; };
-const shape = g => g.look || g.forms[g.forms.length - 1] || ''; // what the jam looks like: the trait it wears, else its last form
+const need = g => Math.round(50 * 1.6 ** g.forms.length), canForm = g => g.food >= need(g), evolve = (g, f) => { if (!canForm(g) || !FORMS.includes(f)) return false; g.food -= need(g); g.forms.push(f); g.skin = f; g.count.form++; note(g, 'form'); return true; };
+const form = g => g.skin === 'slime' ? '' : g.forms.includes(g.skin) ? g.skin : g.forms[g.forms.length - 1] || '', dress = (g, f) => { if (f !== 'slime' && !g.forms.includes(f)) return false; g.skin = f; return true; }; // the body: any form it ever took. The trait it wears sits on top of it
 const wear = (g, k) => { if (k && !trait(g, k)) return false; g.look = g.look === k ? '' : k; g.count.wear++; return true; };
 
 // ---------- the fight ---------- F lives only while the game is open. Foes stand in a row, x = 0 at the mouth, 1 at the right edge
@@ -58,14 +59,14 @@ function reset(g, F, wait) { F.foes = []; F.sent = F.dead = F.out = 0; F.wait = 
 const onward = (g, F) => { if (!g.stay) return false; g.stay = 0; if (F) { if (g.step < STEPS) g.step++; reset(g, F, .7); F.hp = health(g); } return true; }, travel = (g, F, a) => { if (a < 0 || a > g.top || a === g.area) return false; g.area = a; g.step = a < g.top ? STEPS - 1 : 1; g.stay = a < g.top ? 1 : 0; g.wall = a < g.top ? 1e300 : 0; reset(g, F, .8); F.hp = health(g); return true; }; // an older area is eaten again and again until the player moves on
 
 // ---------- a new batch ---------- everything is cooked down to sugar: traits, crew and goo stay
-const sugarFor = g => g.best < 30 ? 0 : Math.floor(((g.best - 20) / 10) ** 1.7 * 1.5), batch = g => { const n = sugarFor(g); if (!n) return 0; g.sugar += n; g.batch++; Object.assign(g, { coins: 0, bite: 0, jelly: 0, area: 0, step: 1, top: 0, best: 0, stay: 0, wall: 0, food: 0, forms: [] }); return n; };
+const sugarFor = g => g.best < 30 ? 0 : Math.floor(((g.best - 20) / 10) ** 1.7 * 1.5), batch = g => { const n = sugarFor(g); if (!n) return 0; g.sugar += n; g.batch++; Object.assign(g, { coins: 0, bite: 0, jelly: 0, area: 0, step: 1, top: 0, best: 0, stay: 0, wall: 0, food: 0, forms: [], skin: '' }); return n; };
 
 // ---------- while the game is closed ----------
 const rate = g => { const s = Math.max(0, stage(g) - (isBoss(g) ? 1 : 0)), one = foeHp(s) / Math.max(.01, dps(g)); return 1 / Math.max(.75, one + .5); }, income = g => rate(g) * foePay(Math.max(0, stage(g) - (isBoss(g) ? 1 : 0))) * greed(g); // foes and coins a second, about
 function back(g, now) { if (!g.last) { g.last = now; return null; } const sec = Math.max(0, Math.min(AWAY, (now - g.last) / 1000)); g.last = now; if (sec < 60) return null; const n = income(g) * sec * .5, food = Math.floor(rate(g) * sec * .2); g.coins += n; const [a, b] = foesOf(g.area); eat(g, a, Math.ceil(food / 2)); if (food > 1) eat(g, b, Math.floor(food / 2)); return { sec, n, food }; }
 
 // ---------- a gift every day and three small jobs ----------
-const JOBS = { eat: [60, 120], boss: [1, 2], up: [15, 30], tap: [60, 120], form: [1, 1] }, DAY = d => { const t = new Date(d); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); };
+const JOBS = { eat: [60, 120], boss: [1, 2], up: [15, 30], tap: [150, 300], form: [1, 1] }, DAY = d => { const t = new Date(d); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); };
 function daily(g, now) { const d = DAY(now); if (g.day === d) return false; const y = DAY(now - 864e5); g.streak = g.day === y ? g.streak % 7 + 1 : 1; g.day = d; g.gift = 0; g.tasks = []; const all = Object.keys(JOBS).filter(k => k !== 'form' || g.food > need(g) * .4); while (g.tasks.length < 3 && all.length) { const k = all.splice(Math.floor(rnd(g) * all.length), 1)[0], [a, b] = JOBS[k]; g.tasks.push({ k, n: 0, need: a + Math.floor(rnd(g) * (b - a + 1)), got: 0 }); } return true; }
 const note = (g, k, n = 1) => { for (const t of g.tasks) if (t.k === k && t.n < t.need) t.n = Math.min(t.need, t.n + n); }, claimJob = (g, i) => { const t = g.tasks[i]; if (!t || t.got || t.n < t.need) return 0; t.got = 1; g.goo += 2; return 2; }, giftGoo = g => 2 + g.streak + (g.streak === 7 ? 5 : 0), claimGift = (g, twice) => { if (g.gift) return 0; g.gift = 1; const n = giftGoo(g) * (twice ? 2 : 1); g.goo += n; return n; };
 
@@ -73,10 +74,10 @@ const note = (g, k, n = 1) => { for (const t of g.tasks) if (t.k === k && t.n < 
 function read(o, now) {
   const g = fresh(); if (!o || typeof o !== 'object') return g; const n = (v, d, a, b) => typeof v === 'number' && Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : d, w = (...q) => Math.floor(n(...q)), obj = v => v && typeof v === 'object' ? v : {}, list = v => Array.isArray(v) ? v : [];
   g.coins = n(o.coins, 0, 0, 1e200); g.goo = w(o.goo, 0, 0, 1e7); g.bite = w(o.bite, 0, 0, 5000); g.jelly = w(o.jelly, 0, 0, 5000); g.area = w(o.area, 0, 0, 200); g.top = Math.max(g.area, w(o.top, 0, 0, 200)); g.step = w(o.step, 1, 1, STEPS); g.best = Math.max(stage(g), w(o.best, 0, 0, 2010)); g.stay = o.stay ? 1 : 0; g.wall = n(o.wall, 0, 0, 1e300);
-  for (const k of KINDS) { const v = w(obj(o.ate)[k], 0, 0, 1e9); if (v) g.ate[k] = v; } for (const k of CREW) { const v = w(obj(o.crew)[k], 0, 0, 999); if (v) g.crew[k] = v; } g.food = w(o.food, 0, 0, 1e9); g.forms = list(o.forms).filter(f => FORMS.includes(f)).slice(0, 60); g.look = KINDS.includes(o.look) && trait(g, o.look) ? o.look : '';
+  for (const k of KINDS) { const v = w(obj(o.ate)[k], 0, 0, 1e9); if (v) g.ate[k] = v; } for (const k of CREW) { const v = w(obj(o.crew)[k], 0, 0, 999); if (v) g.crew[k] = v; } g.food = w(o.food, 0, 0, 1e9); g.forms = list(o.forms).filter(f => FORMS.includes(f)).slice(0, 60); g.look = KINDS.includes(o.look) && trait(g, o.look) ? o.look : ''; g.skin = o.skin === 'slime' || g.forms.includes(o.skin) ? o.skin : ''; g.auto = o.auto ? 1 : 0;
   for (const k of ['batch', 'gift']) g[k] = w(o[k], 0, 0, 1e6); g.sugar = w(o.sugar, 0, 0, 1e6); g.streak = w(o.streak, 0, 0, 7); g.last = n(o.last, now, 0, now); g.boost = n(o.boost, 0, 0, now + 36e5); g.seed = w(o.seed, 7, 1, 2147483646); g.day = typeof o.day === 'string' ? o.day.slice(0, 12) : ''; for (const k in g.count) g.count[k] = w(obj(o.count)[k], 0, 0, 1e9);
   g.tasks = list(o.tasks).filter(t => t && Object.hasOwn(JOBS, t.k)).slice(0, 3).map(t => ({ k: t.k, n: w(t.n, 0, 0, 999), need: w(t.need, 1, 1, 999), got: t.got ? 1 : 0 })); return g;
 }
-return { KINDS, BOSSES, CREW, FORMS, PLACES, STEPS, PACK, LIMIT, EATEN, POWER, AWAY, place, foesOf, stage, isBoss, foeHp, foeHit, foePay, fresh, rnd, level, trait, nextAt, known, pow, forms, damage, health, every, crit, armor, dodge, chill, splash, gulp, greed, squad, helps, brave, dps, price, most, buy, crewPrice, train, need, canForm, evolve, shape, wear, field, tick, bite, eat, onward, travel, sugarFor, batch, rate, income, back, daily, claimJob, giftGoo, claimGift, read };
+return { KINDS, BOSSES, CREW, FORMS, PLACES, STEPS, PACK, LIMIT, HAND, RUSH, EATEN, POWER, AWAY, place, foesOf, stage, isBoss, foeHp, foeHit, foePay, fresh, rnd, level, trait, nextAt, known, pow, forms, damage, health, every, crit, armor, dodge, chill, splash, gulp, greed, squad, helps, brave, dps, price, most, buy, crewPrice, train, need, canForm, evolve, form, dress, cheaper, selfBuy, wear, field, tick, bite, eat, onward, travel, sugarFor, batch, rate, income, back, daily, claimJob, giftGoo, claimGift, read };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
