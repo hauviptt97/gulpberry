@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" data-ads="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#6fc4ff">
+<title>Gulpberry</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="load"><b>Gulpberry</b><span class="bar"><i></i></span></div>
+<div id="scene">
+  <div id="top">
+    <div id="purse"><span class="chip" id="coins"><img alt=""><b>0</b></span><span class="chip" id="goo"><img alt=""><b>0</b></span></div>
+    <div id="gears"><button id="boost" class="sq film" hidden></button><button id="cog" class="sq" data-l="settings"></button></div>
+  </div>
+  <div id="sign"><b></b><div id="pips"></div></div>
+  <div id="boss" hidden><img alt=""><span class="bar"><i></i><em></em></span><b></b></div>
+  <div id="side"><button id="gift" class="sq" data-l="goals"></button><button id="free" class="sq film" hidden></button></div>
+  <button id="onward" class="go" hidden></button>
+  <div id="tip" hidden></div>
+</div>
+<section id="panel">
+  <div id="page"></div>
+  <nav id="tabs"><button data-tab="grow"></button><button data-tab="crew"></button><button data-tab="traits"></button><button data-tab="map"></button></nav>
+</section>
+<div id="hand" hidden></div>
+<div id="card" class="over" hidden><div class="box"></div></div>
+<div id="ad" class="over" hidden><div class="box"><p id="adsay"></p><b id="adleft">5</b><button id="adskip" class="plain"></button></div></div>
+<script src="sim.js"></script>
+<script src="atlas.js"></script>
+<script src="art.js"></script>
+<script src="lang.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
