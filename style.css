@@ -1,5 +1,6 @@
 @font-face { font-family: Fredoka; src: url(fonts/fredoka-latin.woff2) format('woff2'); font-weight: 400 700; font-display: block; }
-:root { --ink: #4a2333; --cream: #fff8ea; --tan: #f8dfc0; --soft: #94606a; --green: #6fcb4c; --red: #f0565c; --gold: #ffd84f; --u: clamp(11px, min(4.1vw, 2.2vh), 24px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --ph: calc(21.6em + var(--b)); }
+:root { --vh: 1vh; --vm: 1vmin; } @supports (height: 1dvh) { :root { --vh: 1dvh; --vm: 1dvmin; } } /* a phone browser counts 1vh with its address bar hidden, so 100vh runs off the screen */
+:root { --ink: #4a2333; --cream: #fff8ea; --tan: #f8dfc0; --soft: #94606a; --green: #6fcb4c; --red: #f0565c; --gold: #ffd84f; --u: clamp(11px, min(4.1vw, calc(2.2 * var(--vh))), 24px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --ph: calc(21.6em + var(--b)); }
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 html, body { height: 100%; overflow: hidden; background: #ffd8b4; overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -70,7 +71,7 @@ button:disabled { cursor: default; } button:focus-visible { outline: .2em solid 
 /* wide screens: the fight on the left, the panel on the right */
 @media (min-aspect-ratio: 1/1) {
   #tip { top: 9.4em; }
-  :root { --u: clamp(11px, min(2vw, 3.9vh), 24px); --pw: min(43vw, 27em); }
+  :root { --u: clamp(11px, min(2vw, calc(3.9 * var(--vh))), 24px); --pw: min(43vw, 27em); }
   #scene { bottom: 0; right: calc(var(--pw) + var(--r)); } #top { right: .5em; } #side { right: .5em; } #sign { top: 3.6em; }
   #panel { left: auto; top: 0; height: auto; width: calc(var(--pw) + var(--r)); border-top: 0; border-left: .22em solid var(--ink); border-radius: 1.6em 0 0 1.6em; padding: calc(.7em + var(--t)) calc(.6em + var(--r)) calc(.6em + var(--b)) .65em; box-shadow: inset .25em 0 0 #ffffffb0; }
   .box:has(> .ray) { position: relative; padding-left: 13.4em; width: min(32em, 100%); min-height: 13em; align-content: center; } .box > .ray { position: absolute; left: 1.1em; top: 50%; translate: 0 -50%; } .box:has(.tongues), .box:has(.pick) { width: min(38em, 100%); padding: .7em 1.2em .9em; gap: .35em; } .pick { grid-template-columns: repeat(3, 1fr); } .pick button { grid-template-columns: 1fr; justify-items: center; text-align: center; align-content: start; }
