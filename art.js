@@ -31,5 +31,5 @@ const PLACE = {
   crumb: { sky: '#8fd0ff', low: '#ffdcb8', deco: ['cane', 'donut', 'keo'], key: 0 }, spore: { sky: '#6cc0a8', low: '#8fce6c', deco: ['nam1', 'nam2', 'nam3', 'cuon'], key: 3 }, pepper: { sky: '#d8486a', low: '#ef8450', deco: ['otnui', 'dalua'], key: -2 },
   frost: { sky: '#a8caff', low: '#e6ebfd', deco: ['occ', 'keo', 'keo2'], key: 5 }, night: { sky: '#3e3288', low: '#8a68b8', deco: ['quy', 'cane', 'donut'], key: -4 },
 };
-return { TAU, INK, sheets, load, onload: f => hooks.push(f), cut, put, url, fresh, BLANK, PLACE, get used() { return used; } };
+return { TAU, INK, sheets, load, onload: f => hooks.push(f), cut, still, put, url, fresh, BLANK, PLACE, get used() { return used; } };
 })();
