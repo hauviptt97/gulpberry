@@ -3,7 +3,7 @@
 TOUR = (() => {
   const css = (x0, y0, x1, y1) => { const a = X(x0) / V.p, b = Y(y0) / V.p; return [a, b, X(x1) / V.p - a, Y(y1) / V.p - b]; }, n = () => g.count, foe = () => F.foes[0], clear = () => $('#card').hidden && !cards.length && !g.batch, grow1 = () => tab === 'grow' && clear(), mid = q => { const e = $(q); if (!e) return [0, 0]; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .55]; }, box = q => { const e = $(q); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
   const me = more => css(S.me - 120 * S.k, GROUND - 300 * S.k, S.me + 120 * S.k + (more || 0), GROUND + 26), cheap = () => Math.min(SIM.price(g, 'bite'), SIM.price(g, 'jelly')), wearIt = '#page [data-wear]:not(:disabled)'; let had = 0, near = false;
-  return Tour({ T, mem: save.tour, keep: persist, busy: () => mode !== 'play' || dead || !!$('#load'), tap: () => { wake(); sfx.tap(); }, hand: () => icon('hand'), lessons: {
+  return Tour({ T, mem: save.tour, keep: persist, tongues: { all: () => Object.keys(LANG).map(k => [k, LANG[k].name]), now: () => save.lang, pick: k => { speak(k); persist(); } }, busy: () => mode !== 'play' || dead || !!$('#load'), tap: () => { wake(); sfx.tap(); }, hand: () => icon('hand'), lessons: {
     eat: { here: grow1, gone: () => n().up > 4, steps: [
       { k: 'u_hi', at: () => me(), wait: .7, set: () => { near = false; } },
       { k: 'u_bite', here: () => grow1() && (near || n().tap >= 5 || !!foe() && foe().x < .3), at: () => me(S.hit + S.span * .3 + 70 * S.k - S.me - 120 * S.k), set: () => { near = true; had = n().tap; }, can: () => n().tap < 5, hand: () => [X(S.hit + S.span * .1) / V.p, Y(GROUND - 90) / V.p], done: () => n().tap >= had + 5 },
