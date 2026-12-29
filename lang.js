@@ -32,6 +32,8 @@ const WORDS = {
   goals: ['Goals', 'Metas', 'Metas', 'Objectifs', 'Ziele', 'Hedefler', 'Цели', 'Mục tiêu', '目标', 'もくひょう', '목표'],
   nextForm: ['Next form', 'Otra forma', 'Nova forma', 'Évolution', 'Neue Form', 'Yeni biçim', 'Новая форма', 'Dạng mới', '下一形态', 'つぎの姿', '다음 모습'],
   eaten: ['{n} / {m} eaten', '{n} / {m} comidos', '{n} / {m} comidos', '{n} / {m} avalés', '{n} / {m} gefressen', '{n} / {m} yendi', 'съедено {n} / {m}', 'Đã ăn {n} / {m}', '已吃 {n} / {m}', '{n} / {m} たべた', '{n} / {m} 먹음'],
+  nextNeed: ['Next form at {m} eaten.', 'Próxima forma: {m} comidos.', 'Próxima forma: {m} comidos.', 'Prochaine évolution : {m} avalés.', 'Nächste Form bei {m} gefressen.', 'Sonraki biçim için {m} tane ye.', 'Новая форма: съешь {m}.', 'Ăn đủ {m} là tiến hóa tiếp.', '吃满{m}就能再次进化。', 'つぎは{m}たべるとへんしんできるよ。', '{m}마리를 먹으면 또 진화해요.'],
+  kept: ['Your extra {n} already counts.', 'Sobrante: {n}, ya cuenta.', 'Sobra: {n}, já conta.', 'Surplus : {n}, déjà compté.', 'Rest: {n}, zählt schon mit.', 'Artan: {n}, şimdiden sayıldı.', 'Остаток {n} уже засчитан.', 'Phần dư {n} đã tính sẵn.', '多出的{n}已经算进去了。', 'あまりの{n}はもう入っているよ。', '남은 {n}마리는 이미 포함됐어요.'],
   evolve: ['Evolve', 'Cambiar', 'Evoluir', 'Évoluer', 'Wandeln', 'Dönüş', 'Вырасти', 'Tiến hóa', '进化', 'へんしん', '진화'],
   bite: ['Bite', 'Mordisco', 'Mordida', 'Morsure', 'Biss', 'Isırık', 'Укус', 'Cú cắn', '咬咬', 'かみつき', '깨물기'],
   jelly: ['Jelly', 'Gelatina', 'Gelatina', 'Gelée', 'Gelee', 'Jöle', 'Желе', 'Thân mứt', '果冻', 'ゼリー', '젤리'],
