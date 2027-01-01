@@ -82,3 +82,9 @@ function read(o, now) {
 return { KINDS, BOSSES, CREW, FORMS, PLACES, STEPS, PACK, LIMIT, HAND, RUSH, EATEN, POWER, AWAY, place, foesOf, stage, isBoss, foeHp, foeHit, foePay, fresh, rnd, level, trait, nextAt, known, pow, forms, damage, health, every, crit, armor, dodge, chill, splash, gulp, greed, squad, helps, brave, dps, price, most, buy, crewPrice, train, need, canForm, evolve, form, dress, cheaper, selfBuy, wear, field, tick, bite, eat, onward, travel, sugarFor, batch, rate, income, back, daily, claimJob, giftGoo, claimGift, read };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
+// Browsers from before 2022 (Chrome 98, iOS 15 and older) lack these two: the game would not open there, or would draw without its panels.
+if (!Object.hasOwn) Object.hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+if (typeof window !== 'undefined') for (const C of [window.Path2D, window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r = 0) {
+  if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.min(r, w / 2, h / 2);
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); this.moveTo(x, y);
+};
